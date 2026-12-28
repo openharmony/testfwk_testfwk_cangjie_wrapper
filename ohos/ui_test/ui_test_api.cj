@@ -1992,6 +1992,27 @@ public class Component {
     }
 }
 
+func toHexDigit(value: UInt32): String {
+    match (value) {
+        case 0 => "0"
+        case 1 => "1"
+        case 2 => "2"
+        case 3 => "3"
+        case 4 => "4"
+        case 5 => "5"
+        case 6 => "6"
+        case 7 => "7"
+        case 8 => "8"
+        case 9 => "9"
+        case 10 => "a"
+        case 11 => "b"
+        case 12 => "c"
+        case 13 => "d"
+        case 14 => "e"
+        case _ => "f"
+    }
+}
+
 func eatEscape(str: String): String {
     let tmp = StringBuilder()
     for (c in str.runes()) {
@@ -2001,8 +2022,15 @@ func eatEscape(str: String): String {
             case r'\r' => "\\r"
             case r'\n' => "\\n"
             case r'\f' => "\\f"
-            case r'\v' => "\\v"
-            case _ => "${c}"
+            case r'"' => "\\\""
+            case r'\\' => "\\\\"
+            case _ =>
+                let code = UInt32(c)
+                if (code < 0x20) {
+                    "\\u00" + toHexDigit((code >> 4) & 0xF) + toHexDigit(code & 0xF)
+                } else {
+                    "${c}"
+                }
         }
         tmp.append(val)
     }
